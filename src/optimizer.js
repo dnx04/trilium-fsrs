@@ -318,7 +318,11 @@ module.exports = function makeOptimizer(F) {
       let card = F.createEmptyCard(new Date(q.t[0]));
       for (let i = 0; i < q.g.length; i++) card = f.next(card, new Date(q.t[i]), q.g[i]).card;
       const mine = replay(q, F.clipParameters(Array.from(w), (steps.relearning_steps ?? ['10m']).length, true));
-      worst = Math.max(worst, Math.abs(card.stability - mine.s) / card.stability, Math.abs(card.difficulty - mine.d) / card.difficulty);
+      const relative = (a, b) => {
+        const diff = Math.abs(a - b) / a;
+        return Number.isFinite(diff) ? diff : Infinity;
+      };
+      worst = Math.max(worst, relative(card.stability, mine.s), relative(card.difficulty, mine.d));
       checked++;
     }
     return { worst, checked };

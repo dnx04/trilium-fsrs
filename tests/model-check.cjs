@@ -1,4 +1,4 @@
-// Guards the "always build against the latest ts-fsrs" policy.
+// Guards the pinned ts-fsrs (5.4.2) compatibility contract.
 // 1. review.js and optimizer.js need these ts-fsrs exports.
 // 2. The optimizer carries its own copy of the FSRS-6 memory model; replaying random review logs must give the
 //    same stability and difficulty as the real ts-fsrs scheduler, for all four grades.

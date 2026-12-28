@@ -1,4 +1,6 @@
-# build output and the downloaded library (build.py fetches the latest ts-fsrs)
+# build output and the downloaded pinned libraries (build.py writes these caches)
 trilium-fsrs.zip
 src/ts-fsrs.js
+src/dompurify.js
+node_modules/
 __pycache__/

@@ -14,13 +14,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
         with:
           python-version: '3.12'
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7
         with:
           node-version: '24'
 
@@ -28,21 +28,27 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         run: test "$GITHUB_REF_NAME" = "v$(python3 build.py --version)"
 
-      - name: Build trilium-fsrs.zip (fetches the latest ts-fsrs)
+      - name: Build trilium-fsrs.zip (verifies pinned ts-fsrs and DOMPurify)
         run: python3 build.py
+
+      - name: Install test dependencies
+        run: npm ci
 
       - name: Check the scripts parse
         run: |
           node --check src/review.js
           node --check src/optimizer.js
 
-      - name: Check the optimizer against the fetched ts-fsrs
+      - name: Check the optimizer against the pinned ts-fsrs
         run: node tests/model-check.cjs
 
-      - name: Verify the archive layout
+      - name: Run the test suite
+        run: npm test
+
+      - name: Verify the archive layout and pinned hashes
         run: |
           python3 - <<'PY'
-          import json, zipfile
+          import hashlib, json, pathlib, re, zipfile
           z = zipfile.ZipFile('trilium-fsrs.zip')
           meta = json.loads(z.read('!!!meta.json'))
           names = set(z.namelist())
@@ -53,12 +59,28 @@ jobs:
               for child in note.get('children', []):
                   check(child, prefix + note['dirFileName'] + '/')
           root = meta['files'][0]
+          assert meta['appVersion'] == '0.109.0'
           assert root['title'] == 'Flashcards' and root['type'] == 'render'
           assert any(a['name'] == 'renderNote' for a in root['attributes'])
+          assert any(c['noteId'] == 'fsrsDomPur01' and c['title'] == 'dompurify' for c in root['children'])
           check(root)
+          pins = {
+              'Flashcards/ts-fsrs.js': ('59b7444121d0aae5bb969097ed95df38eff4a4f878e459703c63720f6b6a176b', '5.4.2'),
+              'Flashcards/dompurify.js': ('4393b00a2550753ce7ea2b54034f88d9a0759242af9d28c4315823ee52aaf4f9', '3.5.2'),
+          }
+          review = z.read('Flashcards/Review UI/review.js').decode()
+          about = z.read('Flashcards/About and licenses.html').decode()
+          assert not re.search(r'__[A-Z][A-Z0-9_]*__', review), 'unresolved placeholder in review.js'
+          for path, (sha, version) in pins.items():
+              assert hashlib.sha256(z.read(path)).hexdigest() == sha, path
+              assert version in review and sha in review, version
+              assert version in about and sha in about, version
+          opt_sha = hashlib.sha256(pathlib.Path('src/optimizer.js').read_bytes()).hexdigest()
+          assert hashlib.sha256(z.read('Flashcards/optimizer.js')).hexdigest() == opt_sha
+          assert opt_sha in review and opt_sha in about
           PY
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
         with:
           name: trilium-fsrs
           path: trilium-fsrs.zip
@@ -71,10 +93,10 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8
         with:
           name: trilium-fsrs
-      - uses: softprops/action-gh-release@v3
+      - uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5  # v3
         with:
           files: trilium-fsrs.zip
           generate_release_notes: true

@@ -1,0 +1,12 @@
+{
+  "name": "trilium-fsrs",
+  "version": "1.0.0-rc.3",
+  "private": true,
+  "scripts": {
+    "test": "node tests/model-check.cjs && node --test tests/plugin.test.cjs"
+  },
+  "devDependencies": {
+    "jsdom": "31.3.0",
+    "jquery": "4.1.0"
+  }
+}

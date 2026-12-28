@@ -33,6 +33,13 @@
   .fc-empty { text-align: center; padding: 3em 1em; }
   .fc-empty h3 { margin: 0 0 .3em; }
   .fc-empty p { color: var(--fc-muted); margin: .2em 0; }
+  .fc-onboard { text-align: left; }
+  .fc-onboard h3 { text-align: center; }
+  .fc-onboard-hint { font-size: .85em; }
+  .fc-example-list { list-style: none; padding: 0; margin: .6em 0; display: flex; flex-wrap: wrap; gap: .5em; }
+  .fc-example { display: inline-block; padding: .35em .8em; border-radius: 8px; border: 1px solid var(--fc-line);
+    background: var(--fc-soft); color: inherit; text-decoration: none; font-size: .9em; }
+  .fc-example:hover { border-color: var(--fc-blue); }
 
   .fc-btns { margin-top: 1.2em; display: flex; gap: .7em; }
   .fc-btn { --c: var(--fc-blue); flex: 1; font: inherit; font-size: .95em; color: inherit; cursor: pointer;
@@ -103,6 +110,13 @@
   .fc-msg { margin-top: .8em; font-size: .85em; min-height: 1.4em; color: var(--fc-muted); }
   .fc-msg .ok { color: var(--fc-green); } .fc-msg .bad { color: var(--fc-red); }
   .fc-field code { font-size: .95em; }
+  .fc-banner { border: 1px solid var(--fc-line); border-radius: 10px; padding: .65em .85em; margin-bottom: .9em; font-size: .85em; line-height: 1.45; }
+  .fc-banner.bad { border-color: var(--fc-red); background: color-mix(in srgb, var(--fc-red) 12%, transparent); }
+  .fc-banner.fc-warn { border-color: var(--fc-amber); background: color-mix(in srgb, var(--fc-amber) 12%, transparent); }
+  .fc-banner .bad { color: var(--fc-red); }
+  .fc-banner .fc-btn { flex: 0 0 auto; margin-left: .5em; padding: .25em .7em; font-size: .9em; display: inline-flex; }
+  .fc-reload-hint { color: var(--fc-muted); }
+  .fc-fatal .bad { color: var(--fc-red); }
 
   .fc-btn:disabled { opacity: .45; cursor: not-allowed; }
   .fc-progress { height: 8px; border-radius: 4px; background: var(--fc-line); overflow: hidden; margin-top: .8em; }
